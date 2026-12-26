@@ -1,14 +1,10 @@
-# DPF/OPF Monitor v0.2.10 — Central Display Alerts & BMW Gong
+# DPF/OPF Monitor v0.2.11 — MGU Store, KOMBI and DPF monitoring
 
-### Central display alerts for iDrive 7 · Experimental
-- Open **Settings → Central Display Notification Settings**. Automatic alerts default to **OFF**. Choose which regeneration stages to display.
-- **Native Popup** shows a dialog with an OK button and a 3, 5 or 10 second timeout.
-- **Notification Center** requests a BMW banner and an entry in the notification list.
-- Each mode has a separate test. While parked, try **Requested → In progress → Completed** at two-second intervals, even with automatic alerts off.
+- Fixes the installation error reported on iDrive 7 units that cannot read `statusGearboxDrive`.
+- The GitHub package uses the same SOME/IP manifest as v0.2.9. You can update directly from v0.2.9.
+- Central display alerts remain optional and default to OFF. The GitHub package cannot detect reverse, so enabled alerts can appear while reversing.
+- Builds made with a compatible vehicle catalog can still suppress alerts in reverse.
+- KOMBI status checks recover after a lost renderer response. Settings show the waiting reason when available. The diagnostic QR includes the last overlay target and state.
+- Background DPF monitoring checks soot mass at the end of a cycle and allows up to 30 seconds for a delayed distance reset. Unconfirmed final mass is left blank.
 
-### Audio and diagnostics
-- Updated BMW gong requests to use the parameter format expected by the head unit.
-- Diagnostic QR reports now include audio and central display error categories when available.
-- Updated Italian and Simplified Chinese translations.
-
-**Vehicle testing needed** — The new display modes target iDrive 7. The iDrive 8 layout is unchanged. Please report whether the alerts appear over navigation and whether the gong is audible on your head unit.
+Tested with simulated vehicle catalogs, renderer and diesel data. Vehicle confirmation is pending on the 2019 X5 G05 and 320d G20.

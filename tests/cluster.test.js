@@ -67,6 +67,13 @@ try{
     ctrl.probe(mock);now+=1501;ctrl.probe(mock);assert.equal(mock.current.target,'map');
     mock.emit('status',yes);assert.equal(mock.current.target,'map'); // stale reply
     status(yes);assert.equal(mock.current.target,'panel');
+    const silent=mock;
+    ctrl.probe(silent);now+=3100;ctrl.probe(silent);
+    assert.notStrictEqual(mock,silent);
+    silent.emit('status',yes);assert(!mock.current);
+    status(no);mock.emit('layer',mock.current.id,'waiting','target unavailable');
+    assert.equal(ctrl.lastLayer,'map waiting');assert(ctrl.status().includes('target unavailable'));
+    status(yes);assert.equal(mock.current.target,'panel');
     mock.ready=false;mock.emit('disconnected');assert(!mock.current);
     mock.connect();assert(!mock.current);status(no);assert.equal(mock.current.target,'map');
     ctrl.update(null,false,false);assert(!ctrl.cr);
@@ -162,7 +169,14 @@ async function centralTest(){
     const signals={watch:async(i,n,h)=>{gear=h.statusGearboxDrive;}};
     const rhmiApplication={getByName:()=>true,openState:async k=>calls.push(k),closeState:async k=>calls.push('close '+k)};
     const app={rhmiApplication};
-    const central=create({settings,signals,log,app});
+    const universal=create({settings,signals,log,app,spec:{reverseSignal:false}});
+    assert.strictEqual(gear,undefined);
+    universal.attach({onClick(){},text:async()=>{}});
+    prefs.centralEnabled=true;
+    universal.event('completed');await wait();
+    assert.deepEqual(calls,['REGEN_POP']);
+    universal.close();await wait();calls.length=0;prefs.centralEnabled=false;
+    const central=create({settings,signals,log,app,spec:{reverseSignal:true}});
     central.attach({onClick:(k,f)=>{ok=f;},text:async(k,msg)=>written.push(msg)});
     central.event('running');assert.equal(calls.length,0);
     const menu=central.row.open();menu.press();

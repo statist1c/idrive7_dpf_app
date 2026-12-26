@@ -435,7 +435,22 @@ def fit_to_unit(manifest, spec, catalog=None):
         return {}
     if not isinstance(instance_ids, dict):
         instance_ids = None
-    signals = spec.get('signals', {})
+    signals = dict(spec.get('signals', {}))
+    # A universal TGZ has no vehicle catalog. Add these subscriptions only
+    # after confirming the instance and notifier on the target unit.
+    for iface, fields in spec.get('catalogSignals', {}).items():
+        unit = have.get(iface)
+        instances = (instance_ids or {}).get(iface)
+        if not isinstance(unit, dict) or not isinstance(instances, dict) or not instances.get(fields['_instances']):
+            continue
+        available = unit.get('fields')
+        if not isinstance(available, dict):
+            continue
+        attrs = {k: v for k, v in fields.items() if not k.startswith('_')
+                 and isinstance(available.get(k), dict) and 'notifier' in available[k]}
+        if attrs:
+            signals[iface] = fields
+            manifest['proxies'][iface] = {'instances': fields['_instances'], 'attributes': attrs}
     reason = {i: f.get('_optional') for i, f in signals.items() if isinstance(f, dict) and f.get('_optional')}
     proxies = manifest['proxies']
     missing = {}
@@ -748,6 +763,8 @@ def build(app_id, language='en', preview_only=False, no_sdk=False):
             file.write(comment.encode('utf-8') + body)
     rt_spec = {k: spec.get(k) for k in ('id', 'title', 'version', 'screens', 'settings', 'config', 'startWidget')}
     rt_spec['stateIds'] = state_ids
+    rt_spec['reverseSignal'] = 's' in manifest['proxies'].get(
+        'de.bmw.infrastructure.VehicleInformation', {}).get('attributes', {}).get('statusGearboxDrive', '')
     json.dump(rt_spec, open(os.path.join(src, 'javascript', 'kit', 'app-spec.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     locale = {'language': language, 'strings': load_locale(language, app_id)}
     if catalogs:

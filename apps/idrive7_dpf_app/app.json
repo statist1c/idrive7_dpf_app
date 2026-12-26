@@ -1,7 +1,7 @@
 {
   "id": "idrive7_dpf_app",
   "title": "DPF/OPF Monitor",
-  "version": "0.2.10",
+  "version": "0.2.11",
   "nativePopup": true,
   "screens": [
     {
@@ -794,12 +794,14 @@
   "vendor": "sas46",
   "loggingId": "DPF1",
   "iconGlyph": "DPF",
-  "signals": {
+  "catalogSignals": {
     "de.bmw.infrastructure.VehicleInformation": {
       "_optional": "Hide central notifications when reverse is detected",
       "_instances": "1",
       "statusGearboxDrive": "rs"
-    },
+    }
+  },
+  "signals": {
     "de.bmw.infotainment.gp.gongplayer.IGPCommand": {
       "_optional": "BMW regeneration gong",
       "_instances": "1",

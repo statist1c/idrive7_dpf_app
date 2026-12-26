@@ -179,8 +179,11 @@ mgu.run({
                 keys.push(choice==='calc' ? 'sootSim' : 'soot');
                 if (size===2) keys.push('dp');
             }
-            // One fresh distance sample confirms the end of a tracked cycle.
-            if (size || (regen && regen.endedAt && !(at.distSince>regen.endedAt))) keys.push('distSince');
+            // Capture measured mass at both ends even without a visible widget.
+            if (regen && (regen.endedAt || !G.isNum(regen.sootStart)) && !keys.includes('soot')) keys.push('soot');
+            // A missing soot reply must not keep delaying the distance check.
+            if (regen && regen.endedAt && fail.soot) keys.splice(keys.indexOf('soot'), 0, 'distSince');
+            else if (size || (regen && regen.endedAt)) keys.push('distSince');
             return keys;
         }
         async function poll() {
@@ -317,7 +320,7 @@ mgu.run({
             const now=mono();
             const out = minimal ? {demo:false} : { demo: false, history: histOdo, coolant: now - coolantAt < 15000 ? coolant : null };
             const fastMax = Math.max(15000, (settings.get('rate') || 2) * 5000);
-            (minimal ? ['tDpf','distSince'] : ALL).forEach((k) => { out[k] = at[k] && now - at[k] < (FAST.indexOf(k) >= 0 ? fastMax : 120000) ? live[k] : null; });
+            (minimal ? ['tDpf','distSince','soot'] : ALL).forEach((k) => { out[k] = at[k] && now - at[k] < (FAST.indexOf(k) >= 0 ? fastMax : 120000) ? live[k] : null; });
             const fresh = Math.min(15000,Math.max(6000,(settings.get('rate')||2)*3000));
             for (const k of ['lock','regenReq','opMode','afterTreatment','variant']) {
                 if (!link.available || fail[k] || !at[k] || now-at[k] >= (k === 'variant' ? 90000 : fresh)) out[k] = null;
@@ -343,7 +346,7 @@ mgu.run({
         const trace = [];                               // [mono, soot, tDpf, tOxi, dp, demo]
         function finish(r, d, how) {
             const entry = {
-                date: r.date, sootStart: r.sootStart, sootEnd: d.soot, durS: Math.round(((r.endedAt || mono()) - r.t0) / 1000),
+                date: r.date, sootStart: r.sootStart, sootEnd: d.demo || (!fail.soot && at.soot > r.endedAt) ? d.soot : null, durS: Math.round(((r.endedAt || mono()) - r.t0) / 1000),
                 peakT: r.peakT || null, result: how,
             };
             log.info('regeneration ' + how + ': ' + JSON.stringify(entry));
@@ -400,6 +403,11 @@ mgu.run({
             } else if (regen && !regen.endedAt && (state === 'idle' || state === 'requested')) {
                 // ended: completed or interrupted is decided on a distance read after the end (it is a slow value)
                 regen.endedAt = mono();
+                if (!d.demo) {
+                    // Do not display pre-end grams while waiting for the DDE.
+                    delete at.soot; delete at.sootSim;
+                    d.soot = d.sootSim = null;
+                }
                 wantSlow = true;
             }
             if (regen && regen.endedAt && (d.demo || (link.available && !fail.regenReq && G.isNum(d.regenReq)))) {
@@ -407,10 +415,15 @@ mgu.run({
                 if (fresh || mono() - regen.endedAt > 30000) {
                     const reset = fresh && G.isNum(d.distSince) && d.distSince < 2;
                     const burnt = (d.demo || at.soot > regen.endedAt) && G.isNum(d.soot) && G.isNum(regen.sootStart) && d.soot < regen.sootStart * 0.4;
-                    if (fresh || burnt) finish(regen, d, reset || burnt ? 'completed' : 'interrupted');
-                    else log.warn('Regeneration outcome unknown: no fresh distance');
-                    if (G.isNum(d.distSince)) lastDist = d.distSince;  // (not "a regeneration the app didn't see")
-                    regen = null;
+                    if (fresh && !reset && !burnt && !d.demo && mono()-regen.endedAt < 30000) {
+                        // Some DDEs update distance after the running flag clears.
+                        wantSlow = true;
+                    } else {
+                        if (fresh || burnt) finish(regen, d, reset || burnt ? 'completed' : 'interrupted');
+                        else log.warn('Regeneration outcome unknown: no fresh distance');
+                        if (G.isNum(d.distSince)) lastDist = d.distSince;  // (not "a regeneration the app didn't see")
+                        regen = null;
+                    }
                 }
             }
             // a regeneration the app didn't see (it ran while the app was closed or the head unit slept)
@@ -909,7 +922,7 @@ mgu.run({
                 raw:petrolReader ? petrolReader.snapshot().raw : {},
                 previewOpf:ctx.dpfPreview&&petrol()&&settings.get('demo')==='on'?petrolView().previewOpf():null,
                 rd, cfg, names:NAMES, egr:egr.signals, glow:require('./glow-data').signals,
-                variant:fail.variant?null:live.variant,notificationErrors:[audio.error(),central.error()]
+                variant:fail.variant?null:live.variant,lastLayer:cluster.lastLayer,notificationErrors:[audio.error(),central.error()]
             });
         }
         ctx.settingsRow({label:'Diagnostic readings',value:'UDS / OBD',open:diagnosticReadings});

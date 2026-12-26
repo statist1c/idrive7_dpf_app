@@ -7,7 +7,8 @@ const spec=JSON.parse(fs.readFileSync(path.join(__dirname,'../apps/idrive7_dpf_a
 const values=Object.fromEntries(spec.settings.map(s=>[s.key,s.default])); values.demo='off';
 const settings={get:k=>values[k],set(k,v){values[k]=v;listeners.forEach(f=>f(k,v));},onChange:f=>listeners.push(f)};
 class Link {constructor(){instances++;this.stats={sent:0,replies:0,missed:0};this.ready=this.available=true;} async init(){} }
-class Reader {constructor(link){this.link=link;this.pick={};this.raws={};} key(c){return c.did;} static label(c){return String(c.did);} async value(k){calls.push(k);if(onRead)onRead(k);this.link.stats.sent++;if(miss){this.link.stats.missed++;return null;}this.link.stats.replies++;return k==='variant'?variant:k==='regenReq'?rawRegen:k==='tDpf'?temperature:1;} }
+class Reader {constructor(link){this.link=link;this.pick={};this.raws={};} key(c){return c.did;} static label(c){return String(c.did);} async value(k){calls.push(k);if(onRead)onRead(k);this.link.stats.sent++;if(miss){this.link.stats.missed++;return null;}this.link.stats.replies++;return k==='variant'?variant:k==='regenReq'?rawRegen:k==='tDpf'?temperature:k==='distSince'?distance:k==='soot'?grams:1;} }
+let distance=1,grams=20;
 let completions=0,gongs=0;
 class Notifications {complete(){completions++;}update(...a){clusterUpdates.push(a);} test(enabled){clusterTests.push(!!enabled);} close(){} status(){return 'test';}}
 const sandbox={require(n){if(n==='./central-notification'||n==='./audio-notification'||n==='./cluster-adv'||n==='./home-widget')return require(path.join(dir,n));if(n==='./cluster-install')return {installRow:()=>({})};if(n==='./driving-request')return {createRequest:()=>({})};if(n==='./kit/i18n')return require(path.join(dir,'kit/i18n'));if(n==='./kit/mgu')return {run:x=>impl=x};if(n==='./kit/readonly-diag')return {ReadOnlyDiag:Link};if(n==='./kit/dids')return {DidReader:Reader};if(n==='./engine-profile')return require(path.join(dir,'engine-profile'));if(n==='./regeneration-status')return require(path.join(dir,'regeneration-status'));if(n==='./cluster_notifications')return {Notifications};if(n==='fs')return {readFileSync(){throw Error('empty');},writeFileSync(){}};if(n==='path')return path;if(n==='./kit/gauges')return {isNum:Number.isFinite,fmt:String};return {};},process:{hrtime:()=>[Math.floor(now/1000),now%1000*1e6],on(){}},setTimeout(f,ms){const t={f,ms};queue.push(t);return t;},clearTimeout(t){queue=queue.filter(x=>x!==t);},setInterval(f){ticks.push(f);},console};
@@ -78,7 +79,11 @@ await expectReads(['regenReq','tDpf']);ticks[0]();
 assert.equal(clusterUpdates.at(-1)[3],471);
 rawRegen=0;
 await expectReads(['regenReq','tDpf']);ticks[0]();
-await expectReads(['regenReq','tDpf','distSince']);ticks[0]();assert.equal(completions,1);await Promise.resolve();assert.equal(gongs,3);
+distance=100;
+await expectReads(['regenReq','tDpf','soot','distSince']);ticks[0]();assert.equal(completions,0);
+distance=1;grams=4;
+await expectReads(['regenReq','tDpf','soot','distSince']);ticks[0]();assert.equal(completions,1);await Promise.resolve();assert.equal(gongs,3);
+assert(messages.some(m=>m.includes('"sootEnd":4')));
 await expectReads(['regenReq','tDpf']);
 size=1;await expectReads(['regenReq','tDpf','soot','distSince']);
 size=2;settings.set('widgetDpf','calc');

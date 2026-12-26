@@ -96,6 +96,13 @@ class Notifications {
         if(this.cr!==cr||!cr.ready||!adv.supported(cr))return;
         if(this.awaiting!=null){
             if(this.now()-this.awaiting>=1500&&this.adv){this.adv=false;this.flush();}
+            // Status replies have no request ID. Retire the socket before
+            // retrying so a late reply cannot authorize a panel overlay.
+            if(this.now()-this.awaiting>=3000 && !(this.retryStatusAt>this.now())){
+                this.retryStatusAt=this.now()+30000;
+                this.stopWatch();this.release();this.cr=null;cr.close();
+                this.open();
+            }
             return;
         }
         this.awaiting=this.now();
@@ -140,7 +147,10 @@ class Notifications {
             if(first||visible!==this.adv){this.adv=visible;this.flush();}
         });
         cr.on('disconnected',()=>{ if(this.cr!==cr) return; this.stopWatch();this.layerStatus='Disconnected'; this.report('disconnected'); });
-        cr.on('layer',(ref,state,reason)=>{ if(this.cr!==cr || ref!==this.ref) return; this.layerStatus='Overlay '+state; this.report('layer '+ref+' '+state+' '+(reason||''),state==='error'); });
+        cr.on('layer',(ref,state,reason)=>{ if(this.cr!==cr || ref!==this.ref) return; this.layerStatus='Overlay '+state+(state==='waiting'&&reason?' ('+String(reason).slice(0,64)+')':'');
+            if(['waiting','shown','suspended','stalled','hidden','error'].includes(state))
+                this.lastLayer=(this.panel?'panel':'map')+' '+state;
+            this.report('layer '+ref+' '+state+' '+(reason||''),state==='error'); });
         cr.on('refused',(op,ref,reason,line)=>{ if(this.cr!==cr||ref&&ref!==this.ref)return;this.layerStatus='Overlay refused: '+reason;this.failedKey=this.key;this.release(); this.report('refused '+op+' ref='+ref+' '+reason+' '+(line||''),true); });
         cr.connect();
     }

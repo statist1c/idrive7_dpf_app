@@ -12,7 +12,7 @@ Monitoring was developed on a BMW X5 G05 25d with iDrive 7. The regeneration req
 
 **Compatibility** — Thanks to [Giuseppe Salatino's ID8 work](https://github.com/giuseppesalatino-boop/mgu-apps-id8), the same package is expected to work on ID7 and ID8. I have no access to an ID8 vehicle to test compatibility. The wide layout was checked in the emulator. Store installation and operation on ID8 hardware remain unverified.
 
-**New in v0.2.10** — [Central display alerts for iDrive 7](#central-display-notification-settings), revised [BMW gong requests](#audio-notification-settings) and notification errors in diagnostic QR reports. [Release notes](RELEASE_NOTES.md)
+**New in v0.2.11** — Fixes MGU Store updates on head units that cannot read `statusGearboxDrive`. If v0.2.10 failed to install, update directly from v0.2.9. [Release notes](RELEASE_NOTES.md)
 
 ## Screenshots
 
@@ -93,7 +93,7 @@ Both widget sizes have been tested on an iDrive 7 G05. ID8 retains the full app 
 
 With the app off screen, diesel polling is limited to regeneration status, pre-DPF exhaust temperature and the active flags supported by the identified DDE. A fresh distance reading after a cycle helps distinguish completion from interruption. Petrol monitoring checks the dedicated OPF status where available. Engine identification is refreshed periodically.
 
-A visible Home widget adds the readings it displays. Only the large widget needs differential pressure. Hidden widgets stop drawing. Full polling and graph sampling resume when you return to the app. A cycle observed entirely in the background may have missing soot values in History. Turn off background monitoring to pause diagnostic polling and KOMBI monitoring when you leave the app.
+A visible Home widget adds the readings it displays. Only the large widget needs differential pressure. Hidden widgets stop drawing. Full polling and graph sampling resume when you return to the app. Background tracking also samples measured soot at cycle boundaries. History omits final grams without a fresh reading. If distance has not reset and soot does not confirm completion, the app rechecks for up to 30 seconds. Turn off background monitoring to pause diagnostic polling and KOMBI monitoring when you leave the app.
 
 ## Central Display Notification Settings
 
@@ -104,7 +104,7 @@ A visible Home widget adds the readings it displays. Only the large widget needs
 | Native Popup | A dialog with an OK button | Choose 3, 5 or 10 seconds |
 | Notification Center | A request for a BMW banner and a notification list entry | The head unit controls the banner |
 
-While parked, use the two buttons under **TEST** to check each mode separately. Each six-second sequence shows all three stages, two seconds apart, even with automatic alerts off. Press the active test button again or leave the menu to stop. New central alerts are suppressed when the app detects reverse.
+While parked, use the two buttons under **TEST** to check each mode separately. Each six-second sequence shows all three stages, two seconds apart, even with automatic alerts off. Press the active test button again or leave the menu to stop. **Reverse gear** — The universal GitHub package omits the gearbox signal for compatibility. Enabled central alerts may appear while reversing. Only builds made with a vehicle catalog confirming the gearbox instance and change notifications can suppress alerts in reverse.
 
 The popup needs the app's native screens to be available. The banner needs access to BMW's notification service. **Notification created** means the service returned an ID. Check whether the banner actually appeared. Both modes still need in-car verification, especially when another app is open. The iDrive 8 screen layout is unchanged.
 
@@ -127,7 +127,7 @@ If a test fails, open **Settings → Diagnostic readings** and scan the QR code.
 
 ### Assisted Driving View on iDrive 7
 
-While an alert is active, the app reads [Cluster Render status](https://github.com/robertnisipeanu/idrive-apps/blob/main/native/cluster-render/PROTOCOL.md) every 750 ms. It uses the 1920 × 720 panel (0x203) only while enabled slot 0x111 reports the visible BMW Assisted Driving View scene 0x01000360. An absent, parked or unconfirmed scene leaves alerts on the map (0x100). When ADV ends, any ongoing map notification resumes its usual mode. The full panel card times out after **Notification duration** even in persistent modes. The panel can temporarily hide the BC widget.
+While an alert is active, the app reads [Cluster Render status](https://github.com/robertnisipeanu/idrive-apps/blob/main/native/cluster-render/PROTOCOL.md) every 750 ms. It uses the 1920 × 720 panel (0x203) only while enabled slot 0x111 reports the visible BMW Assisted Driving View scene 0x01000360. An absent, parked or unconfirmed scene leaves alerts on the map (0x100). If the renderer stops replying to status requests, the app retries over a fresh connection. For an overlay stuck in waiting, check Cluster Render status for the reason and share the Diagnostic readings QR with the last overlay target and state. When ADV ends, any ongoing map notification resumes its usual mode. The full panel card times out after **Notification duration** even in persistent modes. The panel can temporarily hide the BC widget.
 
 While parked, open **Settings → Instrument cluster notification settings → Position with Assisted Driving View**. With notifications enabled and ADV visible, select **Test ON/OFF** to preview a timed card. Use the arrows or tilt the controller, switch between 10 px and 1 px steps, and record the displayed X/Y coordinates of the top-left corner. Changes are saved locally. Use **Zoom − / +** below the joystick to adjust size from 60% to 140% in 10% steps. Reset restores X 1244, Y 100 and 100% (352 × 400). Closing this menu stops the preview. Initial coordinates and automatic switching still need vehicle validation.
 

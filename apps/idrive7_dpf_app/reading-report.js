@@ -118,6 +118,10 @@ function report(ctx,simulate){
         if(positives.size)rows[2].replies=Array.from(positives.values());
     }
     if(rows.length===3)rows.push({label:attempts?'All attempted readings succeeded.':'No readings attempted yet.'});
+    if(!demo && /^(map|panel) (waiting|shown|suspended|stalled|hidden|error)$/.test(ctx.lastLayer)){
+        if(!rows[2].replies)rows[2].replies=[];
+        rows[2].replies.push('KOMBI last overlay: '+ctx.lastLayer);
+    }
     (ctx.notificationErrors||[]).forEach((issue,i)=>{
         if(!issue)return;
         // Only report known error categories, never SDK messages containing local data.

@@ -1,3 +1,12 @@
+## 0.2.11 — MGU Store, KOMBI and DPF monitoring
+
+- Removed the mandatory gearbox field from the universal package to restore the v0.2.9 SOME/IP manifest.
+- Enabled reverse detection only for builds with a compatible vehicle catalog. Central alerts still work when the signal is absent.
+- Added regression checks for the packaged manifest and notifications without gearbox access.
+
+- Recover from unanswered KOMBI status requests and report overlay diagnostics.
+- Refresh background soot readings at cycle boundaries and recheck delayed DDE distance resets.
+
 ## 0.2.10 — Central display alerts and BMW gong
 
 - Added experimental Native Popup and Notification Center modes for iDrive 7. Automatic central alerts default to OFF with separate preferences for requested, running and completed stages.

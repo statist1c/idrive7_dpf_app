@@ -12,6 +12,9 @@ with tarfile.open(p, 'r:gz') as t:
         assert 'oap-sdk' not in parts and 'oap-sdk.zip' not in parts, m.name
     for name in ('package.json', 'javascript/app.js', 'javascript/cluster-install.js', 'javascript/kit/mgu.js', 'rhmiData/application.json'):
         assert 'package/' + name in names, name
+    manifest = json.load(t.extractfile('package/manifest.json'))
+    assert 'de.bmw.infrastructure.VehicleInformation' not in manifest['proxies']
+    assert json.load(t.extractfile('package/javascript/kit/app-spec.json'))['reverseSignal'] is False
     pkg = json.load(t.extractfile('package/package.json'))
     assert pkg['mguHmi'] == ['ID7', 'ID8']
     assert pkg['mguNeeds'] == ['renderer'] and pkg['mguRequires']['mgu-render']
@@ -52,3 +55,28 @@ with tarfile.open(p, 'r:gz') as t:
     assert p.name == f"{pkg['name']}@{pkg['version']}.tgz"
     assert b"require('oap-sdk')" in t.extractfile('package/javascript/kit/mgu.js').read()
 print('Public TGZ structure and SDK exclusion: OK')
+
+import runpy, tempfile
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / 'kit/tools'))
+builder = runpy.run_path(str(root / 'kit/tools/build.py'))
+iface = 'de.bmw.infrastructure.VehicleInformation'
+field = 'statusGearboxDrive'
+with tempfile.TemporaryDirectory() as tmp:
+    catalog = Path(tmp) / 'catalog.json'
+    for access, instance, expected in [
+        (None, True, None), (['getter'], True, None), (['notifier'], False, None),
+        (['notifier'], True, 's'), (['getter', 'notifier'], True, 'rs')
+    ]:
+        fields = {} if access is None else {field: dict.fromkeys(access, 1)}
+        catalog.write_text(json.dumps({'interfaces': {iface: {'fields': fields}},
+                                       'instanceIDs': {iface: {'1': 1} if instance else {}}}))
+        spec = json.loads((root / 'apps/idrive7_dpf_app/app.json').read_text(encoding='utf-8'))
+        fitted = builder['manifest_for'](spec)
+        builder['fit_to_unit'](fitted, spec, str(catalog))
+        proxy = fitted['proxies'].get(iface)
+        if expected is None:
+            assert proxy is None, proxy
+        else:
+            assert proxy['attributes'] == {field: expected}, proxy
+print('VehicleInformation catalog checks passed')

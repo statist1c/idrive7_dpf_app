@@ -13,7 +13,7 @@ function create(ctx){
     const seconds=()=>[3,5,10].includes(settings.get('centralDuration'))?settings.get('centralDuration'):5;
     const key=s=>'central_'+s;
     let ui,reverse=false,open=false,wantPopup=false,opening,timer,serial=0,testing='',result='',failure='',pending=[],stage='';
-    if(ctx.signals&&ctx.signals.watch&&!ctx.previewCentral){
+    if(ctx.spec&&ctx.spec.reverseSignal===true&&ctx.signals&&ctx.signals.watch&&!ctx.previewCentral){
         ctx.signals.watch('de.bmw.infrastructure.VehicleInformation','1',{statusGearboxDrive:v=>{
             const selector=v.statusActualStageDrive;
             reverse=selector==='R'||selector===2||v.statusActualGearDrive==='R'||v.statusActualGearDrive===1;
