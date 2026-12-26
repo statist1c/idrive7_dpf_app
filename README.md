@@ -46,139 +46,116 @@ On diesel, choose **DPF**, **EGR** or **Glow plugs** above the readings. Disable
 ### Notifications on Kombi
 ![KOMBI notification on the map and in Assisted Driving View](screenshots/kombi.jpg)
 
-## Reporting missing readings
+## Installation
 
-You can share a diagnostic report as plain text using a QR code. Long reports are split into numbered parts.
+- You need a rooted iDrive unit with [MGU Store](https://github.com/robertnisipeanu/mgu-store) installed.
+- Add `sas46/idrive7_dpf_app` as a repository in MGU Store, then install **DPF/OPF Monitor**.
+- Open **Settings → Language** to choose English (default), Italiano or 简体中文. Change distance and temperature units under **Settings → Units**.
 
-1. Open the page with the missing value and let it run for a few polling cycles. The app requests different signals on different pages.
-2. In full-screen mode, choose **Overview → Issues?** or **Settings → Diagnostic readings**. Both diesel and petrol profiles use the same report.
-3. When parked, select the QR icon above the list. Scan the large code with your phone and copy the plain text into a private message or GitHub issue. Mention the page where the problem appeared.
+## Monitoring
 
-The QR includes the app version, engine profile, controller identification and all entries, including rows below the screen. Reports include positive raw UDS replies for the monitored measurements, including OPF outlet temperatures and injection readings when available. These replies are diagnostic samples and can predate the current display. The report contains no VIN or full log. Petrol reports include per-ID counts of successful readings, missing replies, NRC 31 and other errors. If your scanner searches for plain text, choose **Copy via email draft** and scan again. With a compatible scanner and mail app, select all and copy the body of the blank-recipient draft. Discard it without sending. Mail apps may sync drafts. Use the plain text option to avoid the mail app. Nothing is sent automatically. **Back** returns to the same scroll position. The separate **QR log** tool uses a different format.
+- **Overview** shows soot mass, filter temperature, differential pressure and regeneration status. Tap **Issues?** to [report missing readings](#reporting-missing-readings).
+- **Live Data** shows five-minute charts. Enable **Various settings → Live data: show raw replies** to inspect UDS and OBD responses.
+- **History** records monitored diesel cycles. Final soot mass appears only when a fresh reading is available.
+- **Background monitoring** keeps regeneration alerts and Home widgets updated while the app is off screen. Disable it to pause polling when you leave the app.
+- **Demo data** lets you explore the app with simulated readings. Choose **Always** for Demo or **Never** for vehicle data. Missing live values appear as `--`.
 
-The header shows the engine profile, any manually selected layout, and the controller family and F150 index when known. The layout is a user preference. Each failed reading shows its UDS identifier or OBD PID and the reason, including the negative response code (NRC) when available.
+### Diesel · DPF
 
-Opening the report takes a snapshot without starting a scan. A successful report covers only readings attempted so far. A field without a supported mapping may still show `--` on screen.
+- **3D VIEW** shows the DPF, glow plugs and EGR cooler. Available readings depend on the engine controller.
+- **Glow plug layout** supports Auto, B37, B47 and B57. Individual cylinder readings depend on the controller.
+- **EGR** uses pre-DPF temperature as a hot-side reference. The coolant value comes from the engine coolant sensor.
 
-## Petrol preview
+### Petrol · OPF preview
 
-The Overview gauge uses modeled substrate temperature when enabled and available, then OPF temperature or inlet temperature. The red section starts at 750 °C (1,382 °F) as a visual reference only. It does not determine regeneration or indicate a fault. Fuel used since the last active regeneration and mean distance between active regenerations are simulated in Demo. Live shows `--` for unsupported data.
+- Select **Settings → Various settings → Engine profile → Petrol** if automatic detection misses your engine.
+- **3D VIEW** includes OPF, VANOS and Ignition. Choose **Ignition layout** to match your engine. **Ignition Animation** defaults to OFF because it can affect performance.
+- **Live Data** groups OPF, combustion, VANOS, air/turbo and ignition readings. Tap the group heading to switch tables.
+- Enable **Two OPFs installed** only after confirming that your car has two physical filters. Total OPF mass includes ash. Load percentage appears only when the controller reports it.
+- Petrol diagnostics are read-only. Regeneration alerts require a verified controller signal. [Check supported DMEs and readings](PETROL_DME_MAPPING.md).
 
-Open **Settings → Various settings → Engine profile → Petrol**. Choose **Ignition layout** to match the engine. Auto uses B48 only in Demo. Live with an unknown layout leaves the cylinder diagram empty. Only the known petrol SGBD indexes in the mapping trigger automatic selection. For other engines select the profile manually.
+### iDrive 7 Home widgets
 
-Choose **Demo data → Always** for simulated OPF readings. Return to **Never** for vehicle readings. On petrol, Auto never substitutes demo values. The PC emulator adds separate diesel and petrol controls. The number of exhaust filters is independent of the number of cylinder banks.
+- Add **DPF/OPF Monitor** when editing a Home page. Tap the widget to open the app.
+- **Compact** shows soot or load, temperature, regeneration status and distance since regeneration. **Large** adds the filter cutaway and differential pressure.
+- Under **Various settings**, select the DPF or OPF reading and adjust the large widget size. **Large widget: BMW text** defaults to ON.
+- Home widgets are available on iDrive 7 only.
 
-**New in v0.2.6** — Depending on the controller, Overview can show adapted total OPF mass in grams, distance since the last successful regeneration and the mean regeneration interval. Total mass includes ash and differs from soot mass. The app only shows a load percentage if one is available. Overview and 3D View use the first available temperature for each filter in this order — internal, modeled (if enabled), then upstream. A timeout may leave a previous value visible until its original expiry. Repeated NRC 31 pauses that ID for the reader session. A repeated 55C8 response of 0A AB while the reference temperature changes is flagged for review. Missing readings disappear from the filter drawing. The diagnostic list retains failed requests.
+## Regeneration notifications
 
-In Live Data, press the group heading above the right column to cycle through OPF, Combustion, VANOS, Air / Turbo and Ignition. The cylinder table appears only with per-cylinder data. **Various settings → Live data: show raw replies** displays the latest OBD and UDS responses. Press the top-left group button to switch tables.
-
-On F150 0F26B4, use **Live Data → OPF → Read once** with raw replies enabled to check 54B6 and 54B7 manually. Automatic polling skips these two identifiers on this variant. The outlet temperature appears separately on the filter. Injection duration targets are identified separately from measurements. A possible placeholder is a reason to compare readings, not a sensor diagnosis.
-
-**Live petrol diagnostics** use F150 to select a read-only OPF and VANOS map on supported DMEs. Confirm two physical filters before enabling **Two OPFs installed (DME8FF_R)**. The engine layout alone does not determine the exhaust layout. E854 can report active or passive regeneration on supported variants. VANOS deviations are actual minus target when both readings are available in crank degrees. No inferred percentage, service regeneration or completion. Unsupported readings stay unavailable. Tested with simulated replies only. [Diagnostic coverage and evidence](PETROL_DME_MAPPING.md).
-
-## iDrive 7 Home widgets
-
-Edit a Home page and look for **DPF/OPF Monitor** in the widget list. The Home slot determines the size. The compact view shows soot or load, temperature, regeneration status and distance since regeneration. The large view adds a filter cutaway and differential pressure. Tap to open the app.
-
-In **Settings → Various settings**, only the widget option for the current engine profile appears.
-
-- **Home widget · DPF** selects measured or calculated soot. Auto prefers measured soot. A tilde marks calculated values. The bar uses the app's diesel regeneration threshold.
-- **Home widget · OPF** selects soot mass or reported load. Auto prefers grams. The bar requires an OPF load reading. B1/B2 identifies the selected bank on dual-filter vehicles. Temperature follows Overview, preferring substrate, then filter, then inlet.
-
-For the large widget, **Widget size** adjusts the artwork inside the Home slot. Start with Medium. **Large widget: BMW text** is on by default. Turn it off to draw the labels inside the 768 × 512 image. Updating preserves saved preferences. Neither setting changes the compact widget.
-
-Keep background monitoring enabled for live readings on Home. Missing values appear as `--`. DEMO identifies simulated data. Native compact text uses ASCII and falls back to English for unsupported characters.
-
-Both widget sizes have been tested on an iDrive 7 G05. ID8 retains the full app without a Home widget.
-
-## Background monitoring
-
-With the app off screen, diesel polling is limited to regeneration status, pre-DPF exhaust temperature and the active flags supported by the identified DDE. A fresh distance reading after a cycle helps distinguish completion from interruption. Petrol monitoring checks the dedicated OPF status where available. Engine identification is refreshed periodically.
-
-A visible Home widget adds the readings it displays. Only the large widget needs differential pressure. Hidden widgets stop drawing. Full polling and graph sampling resume when you return to the app. Background tracking also samples measured soot at cycle boundaries. History omits final grams without a fresh reading. If distance has not reset and soot does not confirm completion, the app rechecks for up to 30 seconds. Turn off background monitoring to pause diagnostic polling and KOMBI monitoring when you leave the app.
-
-## iDrive screen notifications
-
-**Experimental on iDrive 7.** Open **Settings → iDrive screen notifications**. Automatic central alerts default to **OFF**. Notification Center is the default. Select a mode and choose whether to display regeneration requests, starts and completions. Audio and KOMBI have separate controls.
-
-| Mode | What to expect | Timing |
-| --- | --- | --- |
-| Native Popup | A dialog with an OK button | Choose 3, 5 or 10 seconds |
-| Notification Center | A request for a BMW banner and a notification list entry | The head unit controls the banner |
-
-While parked, use the two buttons under **TEST** to check each mode separately. Each six-second sequence shows all three stages, two seconds apart, even with automatic alerts off. Press the active test button again or leave the menu to stop. **Reverse gear** — The universal GitHub package omits the gearbox signal for compatibility. Enabled central alerts may appear while reversing. Only builds made with a vehicle catalog confirming the gearbox instance and change notifications can suppress alerts in reverse.
-
-The popup needs the app's native screens to be available. The banner needs access to BMW's notification service. **Notification created** means the service returned an ID. Check whether the banner actually appeared. Both modes still need in-car verification, especially when another app is open. The iDrive 8 screen layout is unchanged.
-
-## Audio Notification Settings
-
-Open **Settings → Instrument cluster notification settings → Audio Notification Settings**. Use the master ON/OFF button and choose which stages to hear with the three individual ON/OFF buttons. Sound defaults to ON and works independently of Cluster Render. Use **TEST** while parked. The audio, general cluster and ADV tests cycle through all stages every two seconds, even if an individual stage is muted. Audio tests stop on exit or a second press. ADV tests last at least six seconds to show one cycle. “Gong requested” confirms the request. Verify the sound on your own unit.
-
-The app requests a BMW gong once on entering each detected stage (requested, running, completed). Diesel completion requires a fresh post-cycle distance reading. Interrupted cycles and automatic demo events stay silent. Petrol notifications require explicit DME states. E854 currently reports active running only among these three stages. DME8FF_R 0F26B4 has no verified active regeneration signal.
-
-The gong request uses the named values `SINGLE` and `SAMPLE_GONG` by default. It uses numbers for fields explicitly declared as integers. See [MGU Speedcam](https://github.com/tensai011/mgu-speedcam/blob/main/apps/sheyar_speedcam/main.js) and [Cluster Redline](https://github.com/jaimeen77-cmyk/apps/blob/main/apps/cluster_redline/gong.js) for the interface and parameter handling.
-
-If a test fails, open **Settings → Diagnostic readings** and scan the QR code. The report includes the latest available error category for each notification service. Please include your iDrive version, the test you ran and what you saw or heard. A silent gong or hidden banner can still have a successful service reply.
-
-## KOMBI notification setup
-
-1. In full-screen mode open **Settings → Instrument cluster notification settings → Cluster Render**. Enabling notifications also checks availability.
-2. If the service is missing and MGU Store offers the official tool from `robertnisipeanu/idrive-apps`, select **Install Cluster Render**. Check the version and choose **Confirm installation** or **Cancel**. The app asks [MGU Store](https://github.com/robertnisipeanu/mgu-store/blob/main/native/mgu-updater/README.md#the-socket) to install the tool once. It never reboots the unit.
-3. Follow restart instructions in MGU Store if prompted. Select **Check again**. **Ready** means the service replied. Enable notifications and use **Show test notification (ON / OFF)** to check the instrument cluster.
-4. If the option is missing, the installation fails or the service stays unavailable, check the package and connectivity directly in MGU Store. DPF monitoring works without this tool.
+Choose which stages to receive — **requested**, **in progress** and **completed**. Test notifications while parked. Tests cycle through the three stages every two seconds.
 
 ### KOMBI notification type on iDrive 7
 
-Open **Settings → Instrument cluster notification settings → Notification type** below **Cluster Render**.
+Open **Settings → Instrument cluster notification settings**.
 
-- **Default** uses a small map alert (0x100). With Assisted Driving View (0x111) or no map, the app uses a timed large card on the supported 1920 × 720 panel (0x203). A waiting map gets 800 ms to appear. This fallback is automatic and cannot be disabled separately.
-- **Always visible** keeps the large card on the panel during a request or active regeneration. Completion alerts still time out. **BC button functions are unavailable while the card is visible.**
+- **Cluster Render** must be installed for instrument cluster alerts. Install it through MGU Store if prompted, then select **Check again**. Once it shows **Ready**, enable notifications and run **Show test notification**.
+- **Notification type → Default** shows a small alert on the map. With Assisted Driving View or no active map, supported clusters automatically show a timed large card.
+- **Notification type → Always visible** keeps the large card on screen while regeneration is requested or running. The completion alert still times out.
+- **Position (Always visible option)** lets you test, move and resize the large card. Use the arrows or controller and **Zoom − / +**.
 
-The app checks [Cluster Render status](https://github.com/robertnisipeanu/idrive-apps/blob/main/native/cluster-render/PROTOCOL.md) every 750 ms during alerts. It retries an unresponsive connection. For troubleshooting, share the Diagnostic readings QR and the waiting reason in Cluster Render status.
+**BC button functions are unavailable while the large card is visible.**
 
-While parked, open **Settings → Instrument cluster notification settings → Position (Always visible option)**. Enable notifications and select **Test ON/OFF** to preview the large card even without Assisted Driving View. Use the arrows or tilt the controller, switch between 10 px and 1 px steps, and record the displayed X/Y coordinates of the top-left corner. Changes are saved locally. Use **Zoom − / +** below the joystick to adjust size from 60% to 140% in 10% steps. Reset restores X 1244, Y 100 and 100% (352 × 400). Closing this menu stops the preview. Initial coordinates and automatic switching still need vehicle validation.
+### Sound and iDrive screen
 
-## 3D VIEW
+- **Instrument cluster notification settings → Audio Notification Settings** controls the BMW gong. Sound defaults to ON and works independently of Cluster Render.
+- **Settings → iDrive screen notifications** controls experimental iDrive 7 alerts. Automatic screen alerts default to OFF.
+- **Notification Center** is the default mode. It requests a BMW banner and a list entry. **Native Popup** shows a dialog for 3, 5 or 10 seconds.
+- **Alerts may appear while reversing.** The GitHub package omits the gearbox signal for compatibility.
 
-On petrol, the selector lists **OPF**, **VANOS** and **Ignition** in that order. Ignition remains accessible with the animation off. Enable **Settings → Various settings → Ignition Animation** to play it. This option defaults to **Off** on installation and when upgrading from 0.2.5 because the animation can use substantial graphics resources.
+## Reporting missing readings
 
-Ignition and the VANOS demo use a fixed playback speed at each speed setting. The RPM display still follows the engine or demo data. The live VANOS cutaway remains a static reference.
+1. Leave the affected page open for a few polling cycles.
+2. While parked, open **Overview → Issues?** or **Settings → Diagnostic readings** and select the QR icon.
+3. Scan and copy all numbered parts into a GitHub issue or private message. Include your vehicle, iDrive version and the affected page. For KOMBI issues, include the **Cluster Render status** and any waiting reason.
 
-**3D VIEW** is enabled by default. Toggle it under **Settings / Various settings / Show 3D VIEW**. The cylinder layout remains in **Settings / Various settings**. Select DPF, Glow plugs or EGR using the buttons on the left. The DPF cutaway combines soot load and heat. **Glow plug layout** offers Auto, B37 (3), B47 (4) and B57 (6). A layout does not guarantee individual cylinder readings.
+The report covers readings attempted so far. It includes controller details, failed identifiers and selected raw replies. It excludes the VIN and full log. Nothing is sent automatically.
 
-The EGR view uses pre-DPF temperature as a hot-side reference. On recognized D83BX7C0 variants it reads valve and bypass positions, and outlet gas temperature. Other variants may show partial data or dashes. The 100 °C cooling approximation applies only to simulation. Vehicle readings are never filled with simulated temperatures.
+<details>
+<summary>QR copying tips and diagnostic details</summary>
 
-Choose **Settings → Units** to switch between kilometres and miles or Celsius and Fahrenheit.
+- If your scanner opens a search, try **Copy via email draft**. Copy the message body and discard the draft without sending. Mail apps may sync drafts.
+- Opening the report takes a snapshot. Older raw replies can differ from current readings. Unsupported fields may still show `--` after a successful report.
+- On DME8FF_R `0F26B4`, enable raw replies and use **Live Data → OPF → Read once** to check `54B6` and `54B7`. Automatic polling skips these IDs.
+- For notification issues, describe what you saw or heard. A successful service reply alone cannot confirm a visible banner or audible gong.
 
-## Installation
+</details>
 
-Requires the Idrive unit to be rooted and [mgu-store](https://github.com/robertnisipeanu/mgu-store) to be installed, then add this line as a repo
+## Experimental driving regeneration request
 
-```text
-sas46/idrive7_dpf_app
-```
+**Diesel only. Incorrect use may damage the DPF or engine. Do not interact with the display while driving.** This feature has only been tested with simulated responses.
 
-The repository includes `mgu-repo.json` for source builds. The BMW OAP SDK is not distributed here.
+- Monitoring is read-only by default. **Settings → Various settings → Enable regeneration page** adds the Regeneration tab.
+- On a vehicle, **REQUEST REGEN → ARE YOU SURE?** authorizes one diagnostic write. Confirmation expires after 10 seconds or when you leave the page. Demo only simulates the request.
+- The write sets the stored fuel consumption since regeneration to **200 L** and may affect fuel data. The DDE decides whether and when to regenerate. Stationary regeneration is unavailable.
+- Acceptance confirms the write only. A timeout leaves the outcome unknown. The app never retries automatically and blocks further attempts for ten minutes.
 
-## Language and translations
+<details>
+<summary>Controller checks and technical references</summary>
 
-Open **Settings → Language**, the first setting, and select **English**, **简体中文** (Simplified Chinese) or **Italiano** (Italian). English is the default. All languages ship in one package and the app saves your choice.
+- The app checks [DDE identification](apps/idrive7_dpf_app/regeneration-status.js), regeneration status and lock before sending. Missing data, an unknown controller, an active lock or an existing request or cycle prevent the write.
+- Temperature indicators are references only. They cannot establish readiness. Matching a DDE identifier does not guarantee hardware compatibility.
+- See [Hubert Rybak’s Diesel documentation](https://github.com/Hubert-Rybak/bmw-apps/blob/main/apps/hr_diesel/README.md#request-regeneration) for the request method.
 
-1. To review an existing translation, open the [Italian catalog](translations/languages/it.json) or the [Simplified Chinese catalog](translations/languages/CN.json). To add a language, copy the [translation template](translations/template.json) into [the language folder](translations/languages) under a new name such as **de.json**.
-2. Set `name` to the native language name, such as `Italiano` or `Deutsch`. Inside `strings`, keep the English keys exactly as shown and translate the values on the right. Empty values use an available kit translation or fall back to English. Preserve units and identifiers. “Regeneration requested” means waiting for suitable conditions. “Regeneration running” means the cycle has started. “Regeneration starts at” refers to soot mass in grams.
-3. Use the [phrase guide](translations/PHRASE_GUIDE.md) to find each label. Save on a branch in your fork and open a pull request against main. Mention the language and screens covered. Include a screenshot if characters are missing or labels are clipped.
+![Experimental regeneration page with simulated data](screenshots/regeneration-demo.png)
 
-A minimal Italian file:
+</details>
 
-```json
-{"name":"Italiano","strings":{"Language":"Lingua","Regeneration requested":"Rigenerazione richiesta"}}
-```
+## Contributing
 
-Simplified Chinese translation and font contributions by JackieZ123430 ([original pull request](https://github.com/sas46/idrive7_dpf_app/pull/2)).
+<details>
+<summary>Translations</summary>
 
-## Local development (Windows)
+- Copy the [template](translations/template.json) into the [language folder](translations/languages) using a filename such as `de.json`.
+- Set `name` to the native language name. Translate values and preserve English keys, units and identifiers. See the [phrase guide](translations/PHRASE_GUIDE.md).
+- Open a pull request against `main`. Include screenshots for clipped text or missing characters.
 
-Requirements: Python 3, Node.js and the OAP SDK obtained from your own MGU. Place the SDK in `oap-sdk/` at the project root (including `index.js` and `package.json`). Never commit it.
+</details>
+
+<details>
+<summary>Local development on Windows</summary>
+
+Install Python 3 and Node.js. Place the OAP SDK from your own MGU in `oap-sdk/` at the project root. Never commit the SDK.
 
 ```cmd
 python kit\tools\build.py idrive7_dpf_app
@@ -186,27 +163,10 @@ node kit\tools\preview.js dist\idrive7_dpf_app preview BTN_LIVE BTN_HISTORY
 node tests\readonly-diag.test.js
 ```
 
-The preview uses simulated data. The release workflow checks read-only monitoring and exercises the separate request path with a mock diagnostic transport.
-
-## Experimental driving regeneration request
-
-Monitoring stays read-only by default. **Settings → Various settings → Enable regeneration page** adds the Regeneration tab. Demo mode only simulates confirmation. On a vehicle, **REQUEST REGEN → ARE YOU SURE?** authorizes one diagnostic write. Confirmation expires after 10 seconds or when leaving the page.
-
-**Incorrect use may damage the DPF or engine.** This is a request for a cycle while driving. It cannot start a stationary service regeneration. The DDE decides whether and when to run the cycle. Do not interact with the display while driving.
-
-The method follows [Hubert Rybak's Diesel documentation](https://github.com/Hubert-Rybak/bmw-apps/blob/main/apps/hr_diesel/README.md#request-regeneration). It writes a service record setting the calculated fuel consumption since regeneration (QFL) to 200 L. This changes a stored counter and can affect displayed fuel data. Acceptance only confirms the write. A timeout leaves the outcome unknown. There are no automatic retries and further attempts are blocked for ten minutes.
-
-- The app identifies the DDE via F150 and supports selected DDE 7.x, 8.3 and 9.4 identifiers listed in [regeneration-status.js](apps/idrive7_dpf_app/regeneration-status.js). Matching an identifier does not establish hardware compatibility.
-- The app checks identity, regeneration status and lock again before sending. A nonzero 44C2 shows **REGEN LOCKED** in red. Unknown lock, unknown DDE, missing request status, an existing request or active regeneration also prevent sending.
-- **Too cold** marks coolant at or below 75 °C and upstream exhaust at or below 240 °C. White means above that reference. These indicators do not establish readiness.
-- 44BB values 1 and 6 mean requested, 2 and 4 mean running. A request with fresh upstream exhaust above 470 °C still counts as running. Additional activity indicators are 467E bit 1 and, for DDE 8.3, 5372 bit 0. Each must first be observed low to contribute to monitoring. Raw readings are available in Live Data.
+</details>
 
 ## Credits and licensing
 
-See [third-party notices](THIRD_PARTY_NOTICES.md) and [changelog](CHANGELOG.md). The upstream Kit retains its MIT license and fonts retain their respective licenses. The DPF application is prepared for distribution under the [MIT license](LICENSE). Third-party components retain their respective licenses.
-
-## Preview
-
-Experimental page (development preview with simulated data; not an in-car screenshot):
-
-![Experimental regeneration page](screenshots/regeneration-demo.png)
+- Simplified Chinese translation and fonts by [JackieZ123430](https://github.com/sas46/idrive7_dpf_app/pull/2).
+- BMW gong references — [MGU Speedcam](https://github.com/tensai011/mgu-speedcam/blob/main/apps/sheyar_speedcam/main.js) and [Cluster Redline](https://github.com/jaimeen77-cmyk/apps/blob/main/apps/cluster_redline/gong.js).
+- [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Changelog](CHANGELOG.md)
