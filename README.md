@@ -43,6 +43,12 @@ On diesel, choose **DPF**, **EGR** or **Glow plugs** above the readings. Disable
 ### Regeneration History
 ![History](screenshots/history.png)
 
+### DPF regeneration request · Experimental (simulated)
+
+Requests regeneration while driving on supported diesel engines. The engine controller decides when to start. [Read the warning before use](#experimental-driving-regeneration-request).
+
+![Experimental regeneration page with simulated data](screenshots/regeneration-demo.png)
+
 ### Notifications on Kombi
 ![KOMBI notification on the map and in Assisted Driving View](screenshots/kombi.jpg)
 
@@ -136,8 +142,6 @@ The report covers readings attempted so far. It includes controller details, fai
 - The app checks [DDE identification](apps/idrive7_dpf_app/regeneration-status.js), regeneration status and lock before sending. Missing data, an unknown controller, an active lock or an existing request or cycle prevent the write.
 - Temperature indicators are references only. They cannot establish readiness. Matching a DDE identifier does not guarantee hardware compatibility.
 - See [Hubert Rybak’s Diesel documentation](https://github.com/Hubert-Rybak/bmw-apps/blob/main/apps/hr_diesel/README.md#request-regeneration) for the request method.
-
-![Experimental regeneration page with simulated data](screenshots/regeneration-demo.png)
 
 </details>
 
