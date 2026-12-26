@@ -43,14 +43,14 @@ On diesel, choose **DPF**, **EGR** or **Glow plugs** above the readings. Disable
 ### Regeneration History
 ![History](screenshots/history.png)
 
+### Notifications on Kombi
+![KOMBI notification on the map and in Assisted Driving View](screenshots/kombi.jpg)
+
 ### DPF regeneration request · Experimental (simulated)
 
 Requests regeneration while driving on supported diesel engines. The engine controller decides when to start. [Read the warning before use](#experimental-driving-regeneration-request).
 
 ![Experimental regeneration page with simulated data](screenshots/regeneration-demo.png)
-
-### Notifications on Kombi
-![KOMBI notification on the map and in Assisted Driving View](screenshots/kombi.jpg)
 
 ## Installation
 
