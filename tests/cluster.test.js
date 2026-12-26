@@ -84,7 +84,7 @@ try{
     settings.display=()=>'';menu.group=group;
     assert.equal(menu.rows().slice(-1)[0].label,extra.label);
     const sheet=extra.open();
-    sheet.press();assert(ctrl.testing());status(no);assert(!mock.current);
+    sheet.press();assert(ctrl.testing());status(no);assert.equal(mock.current.target,'panel');
     status(yes);assert.equal(mock.current.target,'panel');
     const before=mock.current.id;
     sheet.tilt('E');sheet.tilt('N');assert.equal(mock.current.x,1254);assert.equal(mock.current.y,90);
@@ -105,6 +105,19 @@ try{
     now+=5001;ctrl.updatePetrol('ACTIVE_RUNNING',now);assert(!mock.current);
     status(no);assert.equal(mock.current.w,80);
     ctrl.close();
+    const type=adv.typeRow(group,settings,ctrl);
+    const choose=type.open();
+    ctrl.test(true);status(no);assert.equal(mock.current.target,'map');
+    mock.emit('layer',mock.current.id,'waiting');
+    assert(ctrl.mapTimer);
+    mock.emit('layer',mock.current.id,'shown');assert(!ctrl.mapTimer);
+    mock.emit('target','map','parked');
+    assert(ctrl.mapTimer);
+    // Test the fallback using the real timer below. Switch mode while live.
+    choose.move(1);choose.press();assert.equal(mock.current.target,'panel');
+    now+=30000;ctrl.flush();assert(mock.current);
+    choose.move(-1);choose.press();assert.equal(mock.current.target,'map');
+    ctrl.test(false);
     const id8=new Renderer();id8.backend='id8';
     assert(!adv.supported(id8));id8.backend='id7';id8.targets='map:1088x480';assert(!adv.supported(id8));
     console.log('ADV routing, timed card, joystick, test teardown, stale status and reconnect OK');
@@ -172,7 +185,7 @@ async function centralTest(){
     const universal=create({settings,signals,log,app,spec:{reverseSignal:false}});
     assert.strictEqual(gear,undefined);
     universal.attach({onClick(){},text:async()=>{}});
-    prefs.centralEnabled=true;
+    prefs.centralMode='popup';prefs.centralEnabled=true;
     universal.event('completed');await wait();
     assert.deepEqual(calls,['REGEN_POP']);
     universal.close();await wait();calls.length=0;prefs.centralEnabled=false;
@@ -207,6 +220,7 @@ async function centralTest(){
         }
     };
     app.getUseCaseFactory=async()=>({create:async()=>({proxy,token:123})});
+    delete prefs.centralMode; // Notification Center is the default
     central.event('completed');await wait();beat();
     assert.deepEqual(commands,['createResource','createBanner','createNotification']);
     assert.equal(central.error(),'');central.close();
@@ -215,4 +229,25 @@ async function centralTest(){
     central.close();
     console.log('Central display: popup, reverse, preferences, banner/entry handshake and service refusal OK');
 }
-centralTest().catch(e=>{console.error(e);process.exitCode=1;});
+async function mapTest(){
+    const c=new Notifications(settings,{},()=>now,()=>new Renderer());
+    try{
+        c.update(2,true,false);
+        const cr=c.cr;
+        cr.emit('status',no);
+        assert.equal(cr.current.target,'map');
+        cr.emit('layer',cr.current.id,'waiting','map inactive');
+        await new Promise(resolve=>setTimeout(resolve,900));
+        assert.equal(cr.current.target,'panel');
+        assert.equal(cr.current.x,1244);
+        cr.emit('target','map','shown');assert.equal(cr.current.target,'map');
+        c.close();
+        settings.set('clusterType','always');prefs.clusterMode='temporary';
+        c.update(2,true,false);c.cr.emit('status',no);
+        now+=10000;c.update(2,true,false);assert.equal(c.cr.current.target,'panel');
+        c.complete();c.update(0,true,false);assert.equal(c.cr.current.target,'panel');
+        now+=10000;c.update(0,true,false);assert(!c.cr);
+        console.log('Missing map fallback, map recovery and persistent panel OK');
+    }finally{c.close();}
+}
+Promise.all([centralTest(),mapTest()]).catch(e=>{console.error(e);process.exitCode=1;});

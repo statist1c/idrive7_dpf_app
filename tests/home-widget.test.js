@@ -8,7 +8,7 @@ async function run(){
     const widget={onChange(fn){changed=fn;},loop(fps,fn){draw=fn;},async set(id,k,v){values[k]=v;}};
     const d={petrol:false,soot:12,calc:10,threshold:24,status:'requested',temp:896,heat:480,unit:'°F',distance:21,du:'mi',dp:14};
     const spec=require('../dist/idrive7_dpf_app/source/javascript/kit/app-spec.json');
-    assert.strictEqual(spec.settings.find(s=>s.key==='widgetNative').default,false);
+    assert.strictEqual(spec.settings.find(s=>s.key==='widgetNative').default,true);
     assert.strictEqual(cells(select(d),true).Title,'');
     const preferences={widgetNative:true, widgetFit:"medium"};
     install(widget,{onChange(){},get:k=>preferences[k]},()=>now,()=>{reads++;return d;});

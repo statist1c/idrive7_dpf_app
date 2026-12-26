@@ -96,15 +96,19 @@ Keep the English key exactly as written, including spaces and punctuation. Some 
 | `Not available on this vehicle` | Shared label or kit vocabulary; no dedicated menu item |
 | `Notification display mode` | Settings → Instrument cluster notification settings → Notification display mode |
 | `Notification duration` | Settings → Instrument cluster notification settings → Notification duration |
-| `Position with Assisted Driving View` | Settings → Instrument cluster notification settings → Assisted Driving View |
+| `Notification type` | Settings / Instrument cluster / Notification type |
+| `Default` | Settings / Instrument cluster / Notification type |
+| `Always visible` | Settings / Instrument cluster / Notification type |
+| `Default: small alert on the map, large card in Assisted Driving View.` | Settings / Instrument cluster / Notification type |
+| `Without a map, the large card appears automatically.` | Settings / Instrument cluster / Notification type |
+| `Always visible: large card with adjustable position and size.` | Settings / Instrument cluster / Notification type |
+| `BC button functions are unavailable while the card is visible.` | Settings / Instrument cluster / Notification type |
+| `Position (Always visible option)` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Reset` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Test ON` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Test OFF` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Step` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Enable cluster notifications first` | Settings → Instrument cluster notification settings → Assisted Driving View |
-| `Test only with Assisted Driving View` | Settings → Instrument cluster notification settings → Assisted Driving View |
-| `Assisted Driving View active` | Settings → Instrument cluster notification settings → Assisted Driving View |
-| `Waiting for Assisted Driving View` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Adjust only when parked.` | Settings → Instrument cluster notification settings → Assisted Driving View |
 | `Now` | History, Overview → filter illustration |
 | `OFFLINE` | Shared label or kit vocabulary; no dedicated menu item |
@@ -407,16 +411,16 @@ Keep the English key exactly as written, including spaces and punctuation. Some 
 | `Possible placeholder value` | Settings → Diagnostic readings |
 | `Repeated NRC 31` | Settings → Diagnostic readings |
 | `Read once` | Petrol → Live Data |
-| `Central Display Notification Settings` | Settings → Central Display Notification Settings |
-| `Central display alerts` | Settings → Central Display Notification Settings |
-| `Native Popup` | Settings → Central Display Notification Settings |
-| `Notification Center` | Settings → Central Display Notification Settings |
-| `Popup duration` | Settings → Central Display Notification Settings |
-| `Popup requested` | Settings → Central Display Notification Settings |
-| `Notification created` | Settings → Central Display Notification Settings |
-| `Simulation` | Settings → Central Display Notification Settings |
+| `iDrive screen notifications` | Settings → iDrive screen notifications |
+| `Central display alerts` | Settings → iDrive screen notifications |
+| `Native Popup` | Settings → iDrive screen notifications |
+| `Notification Center` | Settings → iDrive screen notifications |
+| `Popup duration` | Settings → iDrive screen notifications |
+| `Popup requested` | Settings → iDrive screen notifications |
+| `Notification created` | Settings → iDrive screen notifications |
+| `Simulation` | Settings → iDrive screen notifications |
 | `Audio Notification Settings` | Settings → Instrument cluster → Audio Notification Settings |
-| `Zoom` | Settings → Instrument cluster → Position with Assisted Driving View |
+| `Zoom` | Settings → Instrument cluster → Position (Always visible option) |
 | `Audio Notification` | Settings → Instrument cluster → Audio Notification |
 | `Gong requested` | Settings → Instrument cluster → Audio Notification |
 | `Audio unavailable` | Settings → Instrument cluster → Audio Notification |

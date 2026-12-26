@@ -1,7 +1,7 @@
 {
   "id": "idrive7_dpf_app",
   "title": "DPF/OPF Monitor",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "nativePopup": true,
   "screens": [
     {
@@ -250,7 +250,7 @@
       "label": "Large widget: BMW text",
       "group": "Various settings",
       "type": "bool",
-      "default": false
+      "default": true
     },
     {
       "key": "widgetDpf",

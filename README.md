@@ -12,7 +12,9 @@ Monitoring was developed on a BMW X5 G05 25d with iDrive 7. The regeneration req
 
 **Compatibility** — Thanks to [Giuseppe Salatino's ID8 work](https://github.com/giuseppesalatino-boop/mgu-apps-id8), the same package is expected to work on ID7 and ID8. I have no access to an ID8 vehicle to test compatibility. The wide layout was checked in the emulator. Store installation and operation on ID8 hardware remain unverified.
 
-**New in v0.2.11** — Fixes MGU Store updates on head units that cannot read `statusGearboxDrive`. If v0.2.10 failed to install, update directly from v0.2.9. [Release notes](RELEASE_NOTES.md)
+**New in v0.2.12** On supported iDrive 7 clusters, KOMBI alerts now work without an active map. Choose **Default** or **Always visible** in [Notification type](#kombi-notification-type-on-idrive-7).
+
+**Installation fix in v0.2.11** — Fixes MGU Store updates on head units that cannot read `statusGearboxDrive`. If v0.2.10 failed to install, update directly from v0.2.9. [Release notes](RELEASE_NOTES.md)
 
 ## Screenshots
 
@@ -83,7 +85,7 @@ In **Settings → Various settings**, only the widget option for the current eng
 - **Home widget · DPF** selects measured or calculated soot. Auto prefers measured soot. A tilde marks calculated values. The bar uses the app's diesel regeneration threshold.
 - **Home widget · OPF** selects soot mass or reported load. Auto prefers grams. The bar requires an OPF load reading. B1/B2 identifies the selected bank on dual-filter vehicles. Temperature follows Overview, preferring substrate, then filter, then inlet.
 
-For the large widget, **Widget size** adjusts the artwork inside the Home slot. Start with Medium. **Large widget: BMW text** is off by default. The app draws the labels in the 768 × 512 image. Enable the option to try native BMW labels. Updating preserves saved preferences. Neither setting changes the compact widget.
+For the large widget, **Widget size** adjusts the artwork inside the Home slot. Start with Medium. **Large widget: BMW text** is on by default. Turn it off to draw the labels inside the 768 × 512 image. Updating preserves saved preferences. Neither setting changes the compact widget.
 
 Keep background monitoring enabled for live readings on Home. Missing values appear as `--`. DEMO identifies simulated data. Native compact text uses ASCII and falls back to English for unsupported characters.
 
@@ -95,9 +97,9 @@ With the app off screen, diesel polling is limited to regeneration status, pre-D
 
 A visible Home widget adds the readings it displays. Only the large widget needs differential pressure. Hidden widgets stop drawing. Full polling and graph sampling resume when you return to the app. Background tracking also samples measured soot at cycle boundaries. History omits final grams without a fresh reading. If distance has not reset and soot does not confirm completion, the app rechecks for up to 30 seconds. Turn off background monitoring to pause diagnostic polling and KOMBI monitoring when you leave the app.
 
-## Central Display Notification Settings
+## iDrive screen notifications
 
-**Experimental on iDrive 7.** Open **Settings → Central Display Notification Settings**. Automatic central alerts default to **OFF**. Select a mode and choose whether to display regeneration requests, starts and completions. Audio and KOMBI have separate controls.
+**Experimental on iDrive 7.** Open **Settings → iDrive screen notifications**. Automatic central alerts default to **OFF**. Notification Center is the default. Select a mode and choose whether to display regeneration requests, starts and completions. Audio and KOMBI have separate controls.
 
 | Mode | What to expect | Timing |
 | --- | --- | --- |
@@ -125,11 +127,16 @@ If a test fails, open **Settings → Diagnostic readings** and scan the QR code.
 3. Follow restart instructions in MGU Store if prompted. Select **Check again**. **Ready** means the service replied. Enable notifications and use **Show test notification (ON / OFF)** to check the instrument cluster.
 4. If the option is missing, the installation fails or the service stays unavailable, check the package and connectivity directly in MGU Store. DPF monitoring works without this tool.
 
-### Assisted Driving View on iDrive 7
+### KOMBI notification type on iDrive 7
 
-While an alert is active, the app reads [Cluster Render status](https://github.com/robertnisipeanu/idrive-apps/blob/main/native/cluster-render/PROTOCOL.md) every 750 ms. It uses the 1920 × 720 panel (0x203) only while enabled slot 0x111 reports the visible BMW Assisted Driving View scene 0x01000360. An absent, parked or unconfirmed scene leaves alerts on the map (0x100). If the renderer stops replying to status requests, the app retries over a fresh connection. For an overlay stuck in waiting, check Cluster Render status for the reason and share the Diagnostic readings QR with the last overlay target and state. When ADV ends, any ongoing map notification resumes its usual mode. The full panel card times out after **Notification duration** even in persistent modes. The panel can temporarily hide the BC widget.
+Open **Settings → Instrument cluster notification settings → Notification type** below **Cluster Render**.
 
-While parked, open **Settings → Instrument cluster notification settings → Position with Assisted Driving View**. With notifications enabled and ADV visible, select **Test ON/OFF** to preview a timed card. Use the arrows or tilt the controller, switch between 10 px and 1 px steps, and record the displayed X/Y coordinates of the top-left corner. Changes are saved locally. Use **Zoom − / +** below the joystick to adjust size from 60% to 140% in 10% steps. Reset restores X 1244, Y 100 and 100% (352 × 400). Closing this menu stops the preview. Initial coordinates and automatic switching still need vehicle validation.
+- **Default** uses a small map alert (0x100). With Assisted Driving View (0x111) or no map, the app uses a timed large card on the supported 1920 × 720 panel (0x203). A waiting map gets 800 ms to appear. This fallback is automatic and cannot be disabled separately.
+- **Always visible** keeps the large card on the panel during a request or active regeneration. Completion alerts still time out. **BC button functions are unavailable while the card is visible.**
+
+The app checks [Cluster Render status](https://github.com/robertnisipeanu/idrive-apps/blob/main/native/cluster-render/PROTOCOL.md) every 750 ms during alerts. It retries an unresponsive connection. For troubleshooting, share the Diagnostic readings QR and the waiting reason in Cluster Render status.
+
+While parked, open **Settings → Instrument cluster notification settings → Position (Always visible option)**. Enable notifications and select **Test ON/OFF** to preview the large card even without Assisted Driving View. Use the arrows or tilt the controller, switch between 10 px and 1 px steps, and record the displayed X/Y coordinates of the top-left corner. Changes are saved locally. Use **Zoom − / +** below the joystick to adjust size from 60% to 140% in 10% steps. Reset restores X 1244, Y 100 and 100% (352 × 400). Closing this menu stops the preview. Initial coordinates and automatic switching still need vehicle validation.
 
 ## 3D VIEW
 

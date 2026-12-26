@@ -1,10 +1,8 @@
-# DPF/OPF Monitor v0.2.11 — MGU Store, KOMBI and DPF monitoring
+# DPF/OPF Monitor v0.2.12 — KOMBI notifications without a map
 
-- Fixes the installation error reported on iDrive 7 units that cannot read `statusGearboxDrive`.
-- The GitHub package uses the same SOME/IP manifest as v0.2.9. You can update directly from v0.2.9.
-- Central display alerts remain optional and default to OFF. The GitHub package cannot detect reverse, so enabled alerts can appear while reversing.
-- Builds made with a compatible vehicle catalog can still suppress alerts in reverse.
-- KOMBI status checks recover after a lost renderer response. Settings show the waiting reason when available. The diagnostic QR includes the last overlay target and state.
-- Background DPF monitoring checks soot mass at the end of a cycle and allows up to 30 seconds for a delayed distance reset. Unconfirmed final mass is left blank.
-
-Tested with simulated vehicle catalogs, renderer and diesel data. Vehicle confirmation is pending on the 2019 X5 G05 and 320d G20.
+- On supported iDrive 7 clusters, notifications automatically switch to the large card when the map is unavailable or Assisted Driving View is active.
+- Choose **Default** or **Always visible** under **Instrument cluster notification settings → Notification type**.
+- **Always visible** keeps the large card on screen during requests and active regeneration. Completion alerts still time out.
+- Adjust the large card under **Position (Always visible option)**. BC button functions are unavailable while the card is visible.
+- Notification Center is now the default under **iDrive screen notifications**. **Large widget: BMW text** defaults to ON. Saved preferences are preserved.
+- Updated Italian and Simplified Chinese translations.

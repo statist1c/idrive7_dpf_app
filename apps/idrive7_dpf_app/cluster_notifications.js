@@ -74,13 +74,37 @@ class Notifications {
         this.refresh();
     }
     movePanel(){
-        if(this.panel&&this.ref&&this.cr&&this.cr.ready&&this.adv)this.cr.set(this.ref,adv.bounds(this.s));
+        if(this.panel&&this.ref&&this.cr&&this.cr.ready)this.cr.set(this.ref,adv.bounds(this.s));
+    }
+    always(){
+        return this.s.get('clusterType')==='always'&&(!this.cr||adv.supported(this.cr));
+    }
+    changeType(){
+        this.fallback=null;this.panelUntil=0;clearTimeout(this.panelTimer);
+        this.flush();
+    }
+    // Give the map a short acquisition window before falling back on ID7.
+    mapState(cr,state){
+        if(this.cr!==cr||this.panel||!this.ref||!adv.supported(cr))return;
+        if(state==='shown'){
+            clearTimeout(this.mapTimer);this.mapTimer=null;return;
+        }
+        if(!['waiting','parked','unavailable','disabled'].includes(state)||this.mapTimer)return;
+        const ref=this.ref;
+        this.mapTimer=setTimeout(()=>{
+            this.mapTimer=null;
+            if(this.cr!==cr||!cr.ready||this.ref!==ref||this.panel)return;
+            this.fallback=this.panelEvent;
+            this.flush();
+        },800);
     }
     release(){
+        clearTimeout(this.mapTimer);this.mapTimer=null;
         if(this.ref&&this.cr)this.cr.drop(this.ref);
         this.ref=0;this.key='';this.panel=false;
     }
     stopWatch(){
+        clearTimeout(this.mapTimer);this.mapTimer=null;this.fallback=null;
         clearTimeout(this.initial);this.initial=null;
         clearInterval(this.watch);this.watch=null;this.awaiting=null;this.adv=false;
         if(this.panel)this.release();
@@ -111,7 +135,7 @@ class Notifications {
     clearEvent(){
         this.desired=null;
         if(!this.testActive){
-            this.panelEvent=null;this.panelUntil=0;
+            this.fallback=null;this.panelEvent=null;this.panelUntil=0;
             clearTimeout(this.panelTimer);
         }
         this.refresh();
@@ -127,7 +151,7 @@ class Notifications {
         if(this.stopTest)this.stopTest();
         this.stopPreview=this.stopTest=null;
         this.testActive=false;this.testStage=null;
-        this.previewUntil=0;this.panelEvent=null;this.panelUntil=0;
+        this.previewUntil=0;this.fallback=null;this.panelEvent=null;this.panelUntil=0;
         this.stopWatch();
         const cr=this.cr; this.cr=null; this.desired=null; if(cr) cr.close();
         this.ref=0;this.key='';this.failedKey='';this.layerStatus='Idle';
@@ -147,9 +171,16 @@ class Notifications {
             if(first||visible!==this.adv){this.adv=visible;this.flush();}
         });
         cr.on('disconnected',()=>{ if(this.cr!==cr) return; this.stopWatch();this.layerStatus='Disconnected'; this.report('disconnected'); });
+        cr.on('target',(target,state,holder,reason,guideDisabled,disabled)=>{
+            if(this.cr!==cr||target!=='map')return;
+            if(state==='shown'&&!disabled&&this.fallback){
+                this.fallback=null;this.flush();
+            }else this.mapState(cr,disabled?'disabled':state);
+        });
         cr.on('layer',(ref,state,reason)=>{ if(this.cr!==cr || ref!==this.ref) return; this.layerStatus='Overlay '+state+(state==='waiting'&&reason?' ('+String(reason).slice(0,64)+')':'');
             if(['waiting','shown','suspended','stalled','hidden','error'].includes(state))
                 this.lastLayer=(this.panel?'panel':'map')+' '+state;
+            this.mapState(cr,state);
             this.report('layer '+ref+' '+state+' '+(reason||''),state==='error'); });
         cr.on('refused',(op,ref,reason,line)=>{ if(this.cr!==cr||ref&&ref!==this.ref)return;this.layerStatus='Overlay refused: '+reason;this.failedKey=this.key;this.release(); this.report('refused '+op+' ref='+ref+' '+reason+' '+(line||''),true); });
         cr.connect();
@@ -157,15 +188,17 @@ class Notifications {
     flush() {
         const cr=this.cr;
         if(!cr||!cr.ready||this.initial)return;
-        const panel=this.adv,preview=this.testing()&&panel;
+        const capable=adv.supported(cr),preview=this.testing()&&capable;
         const show=preview?this.previewStage:this.testActive?this.testStage:null;
         const d=show?{key:'test:'+show,show,test:true}:this.desired;
         if(!d){this.release();return;}
         const event=d.test?'test':d.title||d.show;
         if(!preview&&event!==this.panelEvent){
-            this.panelEvent=event;this.panelUntil=0;clearTimeout(this.panelTimer);
+            this.fallback=null;this.panelEvent=event;this.panelUntil=0;clearTimeout(this.panelTimer);
         }
-        if(panel&&!preview){
+        const panel=capable&&(preview||this.always()||this.adv||this.fallback===event||
+            !/(?:^|,)\s*map:/.test(cr.targets));
+        if(panel&&!preview&&!this.always()){
             if(!this.panelUntil){
                 const duration=d.test?Math.max(sequence.duration,this.duration()):this.duration();
                 this.panelUntil=this.now()+duration;
@@ -226,7 +259,7 @@ class Notifications {
         const expired=now>=this.end,mode=this.s.get('clusterMode');
         if((active&&this.s.get('activeOPF')===false)||
             (['requested','running','completed'].includes(show)&&!this.s.get('cluster'+show[0].toUpperCase()+show.slice(1)))||
-            (expired&&(once||mode==='temporary'))){this.clearEvent();return;}
+            (expired&&(once||(mode==='temporary'&&!this.always())))){this.clearEvent();return;}
         const compact=expired&&mode==='icon';
         this.desired={key:status+':'+compact,show,title,compact,test:false};
         this.refresh();
@@ -243,7 +276,7 @@ class Notifications {
         if(show && !this.s.get('cluster'+show[0].toUpperCase()+show.slice(1))) show=null;
         const mode=this.s.get('clusterMode');
         const elapsed=now-this.since>=this.duration();
-        if(state && mode==='temporary' && elapsed) show=null;
+        if(state && mode==='temporary' && elapsed && !this.always()) show=null;
         const compact=!!(state && show && mode==='icon' && elapsed);
         if(!show) { this.clearEvent(); return; }
         const key=show+':'+compact+':false';

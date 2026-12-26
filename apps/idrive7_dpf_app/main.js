@@ -914,7 +914,8 @@ mgu.run({
         if (ui.onFocus) ui.onFocus(refreshForeground);
         refreshForeground();
         const installer = require('./cluster-install').installRow();
-        ctx.settingsRow(installer);
+        ctx.settingsRow(require('./cluster-adv').typeRow(installer.group,settings,cluster));
+        ctx.settingsRow({...installer,first:true});
         ctx.settingsRow(central.row);
         function diagnosticReadings(){
             return require('./reading-report').open({

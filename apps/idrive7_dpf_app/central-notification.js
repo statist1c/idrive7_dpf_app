@@ -2,14 +2,14 @@
 const {pill}=require('./kit/sheet');
 const {t}=require('./kit/i18n');
 const {stages,duration}=require('./notification-test');
-const title='Central Display Notification Settings';
+const title='iDrive screen notifications';
 const labels=['Regeneration requested','Regeneration in progress','Regeneration completed'];
 const names={popup:'Native Popup',center:'Notification Center'};
 function create(ctx){
     const {app,log,settings}=ctx;
     const center=require('./notification-center').create(app);
     const enabled=()=>settings.get('centralEnabled')===true;
-    const mode=()=>settings.get('centralMode')==='center'?'center':'popup';
+    const mode=()=>settings.get('centralMode')==='popup'?'popup':'center';
     const seconds=()=>[3,5,10].includes(settings.get('centralDuration'))?settings.get('centralDuration'):5;
     const key=s=>'central_'+s;
     let ui,reverse=false,open=false,wantPopup=false,opening,timer,serial=0,testing='',result='',failure='',pending=[],stage='';

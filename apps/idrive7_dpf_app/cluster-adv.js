@@ -3,7 +3,7 @@ const {t}=require('./kit/i18n');
 const {pill}=require('./kit/sheet');
 const {Canvas}=require('./kit/canvas');
 const W=352,H=400,DEFAULT={x:1244,y:100,zoom:100};
-const title='Position with Assisted Driving View';
+const title='Position (Always visible option)';
 
 // Cluster Render src/slots.cpp table_text / rows_text. A parked scene (map 3)
 // and an enabled slot without the ADV scene are not a visible assisted view.
@@ -52,6 +52,44 @@ function frame(state,label,color,icon,test){
     if(test)cv.text('TEST',W/2,345,21,'#ffffff',{align:'center'});
     return Buffer.from(cv.d);
 }
+function typeRow(group,settings,cluster){
+    const labels=['Default','Always visible'];
+    const selected=()=>settings.get('clusterType')==='always'?1:0;
+    return {group,first:true,label:'Notification type',value:()=>t(labels[selected()]),open(){
+        let focus=selected();
+        const back=()=>'close';
+        function choose(i){
+            if(i===2)return back();
+            focus=i;
+            settings.set('clusterType',i?'always':'default');
+            cluster.changeType();
+        }
+        return {back,top:()=>false,move(d){focus=Math.max(0,Math.min(2,focus+d));},
+            press(){return choose(focus);},
+            draw(r,p){
+                r.clear(p.bg);
+                r.text('Notification type',50,67,32,p.text,{font:'bold'});
+                const hits=[];
+                function button(i,x,y,w,label){
+                    pill(r,p,x,y,w,60,label,focus===i);
+                    hits.push({x,y,w,h:60,act:()=>choose(i)});
+                }
+                button(2,r.w-218,24,168,'Back');
+                labels.forEach((label,i)=>{
+                    const y=114+i*84;
+                    button(i,50,y,r.w-180,label);
+                    r.circle(r.w-78,y+30,10,i===selected()?p.accent:p.dim);
+                });
+                r.line(50,296,r.w-50,296,1,p.dim);
+                ['Default: small alert on the map, large card in Assisted Driving View.',
+                 'Without a map, the large card appears automatically.',
+                 'Always visible: large card with adjustable position and size.',
+                 'BC button functions are unavailable while the card is visible.'].forEach((line,i)=>
+                    r.text(line,50,341+i*40,23,i===3?p.warn:p.text));
+                return hits;
+            }};
+    }};
+}
 function row(group,settings,cluster){
     return {group,last:true,label:title,value:()=>coordinates(position(settings)),open(){
         let focus=0,step=10;
@@ -91,8 +129,7 @@ function row(group,settings,cluster){
                 button(left+135,251,270,66,cluster.testing()?'Test ON':'Test OFF',0);
                 button(left+430,251,220,66,t('Step')+'  '+step+' px',1);
                 const status=!settings.get('clusterEnabled')?'Enable cluster notifications first':
-                    !cluster.testing()?'Test only with Assisted Driving View':
-                    cluster.adv?'Assisted Driving View active':'Waiting for Assisted Driving View';
+                    !cluster.testing()?'Test OFF':cluster.panel?'Test ON':'Cluster Render status';
                 r.text(status,left,343,23,p.text);
                 r.text(t('Notification duration')+'  '+cluster.duration()/1000+' s',left,389,21,p.dim);
                 r.text('Adjust only when parked.',left,443,21,p.warn);
@@ -101,4 +138,4 @@ function row(group,settings,cluster){
         };
     }};
 }
-module.exports={W,H,active,supported,position,bounds,row,frame};
+module.exports={W,H,active,supported,position,bounds,row,typeRow,frame};
